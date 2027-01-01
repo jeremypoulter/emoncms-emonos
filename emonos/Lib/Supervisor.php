@@ -30,7 +30,10 @@ class Supervisor
         if ($method === "POST") {
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body ? $body : new stdClass()));
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array("Content-Type: application/json"));
+            // Writes are authorised by the supervisor re-checking this admin session with emoncms.
+            $headers = array("Content-Type: application/json");
+            if (!empty($_SERVER['HTTP_COOKIE'])) $headers[] = "X-Emoncms-Cookie: " . $_SERVER['HTTP_COOKIE'];
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         }
         $raw = curl_exec($ch);
         $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);

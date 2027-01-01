@@ -6,6 +6,13 @@ function emonos_controller()
 {
     global $session, $route;
 
+    // Asked by the supervisor (loopback) to validate a forwarded cookie: emoncms has already
+    // built $session from it, so just report whether it is an admin session.
+    if ($route->action == 'session') {
+        $route->format = 'json';
+        return array('admin' => (bool) ($session['write'] && $session['admin']));
+    }
+
     if (!$session['write'] || !$session['admin']) {
         return array('content' => '', 'reauth' => true);
     }
