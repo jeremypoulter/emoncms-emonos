@@ -39,6 +39,8 @@ function emonos_controller()
         if (!isset($map[$what]) || !$sup->has($map[$what])) return array('success' => false, 'message' => 'not available');
         $params = array();
         if ($what == 'restart-app') $params['service'] = post('service');
+        // Release the session lock: the supervisor re-checks this session with emoncms during the call below.
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
         try {
             return array('success' => true, 'result' => $sup->call($map[$what], $params));
         } catch (SupervisorError $e) {
