@@ -34,7 +34,7 @@ jobs:
       - run: docker pull openenergymonitor/emoncms:latest
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       # root: the supervisor chowns its socket to www-data's gid, as on a device
-      - run: sudo -E env "PATH=$PATH" NODE_PATH="$PWD/node_modules" python3 -W ignore -m unittest tests.test_tier2 -v
+      - run: sudo env "PATH=$PATH" NODE_PATH="$PWD/node_modules" HARNESS_TIER2="$HARNESS_TIER2" HARNESS_SHOTS="$HARNESS_SHOTS" HARNESS_LIB="$HARNESS_LIB" EMONOS_SUPERVISOR_SRC="$EMONOS_SUPERVISOR_SRC" python3 -W ignore -m unittest tests.test_tier2 -v
         env:
           HARNESS_TIER2: "1"
           HARNESS_SHOTS: ${{ github.workspace }}/screenshots
