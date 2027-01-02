@@ -20,8 +20,9 @@ def supervisor_src():
 
 
 class FakeSupervisor:
-    def __init__(self, session_url, socket_path):
+    def __init__(self, session_url, socket_path, peer_uid=None):
         self.session_url, self.socket = session_url, socket_path
+        self.peer_uid = os.getuid() if peer_uid is None else peer_uid
 
     def __enter__(self):
         self.dir = tempfile.mkdtemp(prefix="fakesup-")
@@ -31,7 +32,7 @@ class FakeSupervisor:
                    FAKE_LOG=self.log, PYTHONPATH=supervisor_src())
         self.proc = subprocess.Popen(
             [sys.executable, "-m", "emonos_supervisor", "--socket", self.socket,
-             "--token-file", os.path.join(self.dir, "token"), "--peer-uid", str(os.getuid()),
+             "--token-file", os.path.join(self.dir, "token"), "--peer-uid", str(self.peer_uid),
              "--session-url", self.session_url],
             env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(self.dir, "supervisor.log"), "w"))
         for _ in range(100):

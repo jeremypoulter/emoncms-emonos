@@ -23,3 +23,23 @@ jobs:
         env:
           HARNESS_LIB: ${{ github.workspace }}/emoncms-docker/harness/lib
           EMONOS_SUPERVISOR_SRC: ${{ github.workspace }}/EmonOS/common/supervisor
+  harness-tier2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: jeremypoulter/emoncms-docker, ref: claude/project-thread-orrg1r, path: emoncms-docker}
+      - uses: actions/checkout@v4
+        with: {repository: jeremypoulter/EmonOS, ref: claude/project-thread-orrg1r, path: EmonOS}
+      - run: docker pull openenergymonitor/emoncms:latest
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      # root: the supervisor chowns its socket to www-data's gid, as on a device
+      - run: sudo -E env "PATH=$PATH" NODE_PATH="$PWD/node_modules" python3 -W ignore -m unittest tests.test_tier2 -v
+        env:
+          HARNESS_TIER2: "1"
+          HARNESS_SHOTS: ${{ github.workspace }}/screenshots
+          HARNESS_LIB: ${{ github.workspace }}/emoncms-docker/harness/lib
+          EMONOS_SUPERVISOR_SRC: ${{ github.workspace }}/EmonOS/common/supervisor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: screenshots, path: screenshots, if-no-files-found: ignore}
