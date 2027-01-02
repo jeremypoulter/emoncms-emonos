@@ -9,3 +9,17 @@ jobs:
         with: {php-version: "8.2"}
       - run: find emonos -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/run.php
+  harness-tier1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: jeremypoulter/emoncms-docker, ref: claude/project-thread-orrg1r, path: emoncms-docker}
+      - uses: actions/checkout@v4
+        with: {repository: jeremypoulter/EmonOS, ref: claude/project-thread-orrg1r, path: EmonOS}
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "8.2"}
+      - run: python3 -W ignore -m unittest discover -s tests -v
+        env:
+          HARNESS_LIB: ${{ github.workspace }}/emoncms-docker/harness/lib
+          EMONOS_SUPERVISOR_SRC: ${{ github.workspace }}/EmonOS/common/supervisor

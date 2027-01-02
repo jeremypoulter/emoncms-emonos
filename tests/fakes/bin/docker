@@ -1,0 +1,11 @@
+#!/bin/sh
+# Fake docker for the supervisor under test: canned output, every call logged to $FAKE_LOG.
+echo "docker $*" >> "${FAKE_LOG:-/dev/null}"
+case "$1" in
+  ps)
+    case "$*" in
+      *" -q "*) echo abc123 ;;
+      *) for s in web db redis mqtt; do printf '%s\trunning\tUp 5 minutes (healthy)\n' "$s"; done ;;
+    esac ;;
+  restart) : ;;
+esac
