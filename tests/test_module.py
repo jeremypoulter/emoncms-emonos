@@ -107,8 +107,15 @@ class Tier1(unittest.TestCase):
         import time
         with Env() as e:
             start = time.monotonic()
-            e.host.post_json("/emonos/do/restart-app", "admin", {"service": "web"})
+            status, body = e.host.post_json("/emonos/do/restart-app", "admin", {"service": "web"})
+            self.assertEqual((status, body["success"]), (200, True))
             self.assertLess(time.monotonic() - start, 5)
+
+    def test_power_action_without_the_ajax_header_is_refused(self):
+        with Env() as e:
+            status, text = e.host.post("/emonos/do/reboot", "admin", headers={"X-Requested-With": ""})
+            self.assertIn("X-Requested-With", text)
+            self.assertFalse([c for c in e.sup.calls() if "reboot" in c])
 
     def test_degrades_when_supervisor_is_down(self):
         with Env() as e:

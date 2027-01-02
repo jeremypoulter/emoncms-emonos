@@ -34,6 +34,10 @@ function emonos_controller()
     // Power actions: POST only, fixed operations.
     if ($route->action == 'do' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $route->format = 'json';
+        // CSRF guard: a cross-site form post cannot set this header without a CORS preflight.
+        if (!isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $_SERVER['HTTP_X_REQUESTED_WITH'] !== 'XMLHttpRequest') {
+            return array('success' => false, 'message' => 'missing X-Requested-With header');
+        }
         $map = array('reboot' => 'system.reboot', 'shutdown' => 'system.shutdown', 'restart-app' => 'app.restart');
         $what = $route->subaction;
         if (!isset($map[$what]) || !$sup->has($map[$what])) return array('success' => false, 'message' => 'not available');

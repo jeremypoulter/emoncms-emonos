@@ -35,11 +35,13 @@ class FakeSupervisor:
              "--token-file", os.path.join(self.dir, "token"), "--peer-uid", str(self.peer_uid),
              "--session-url", self.session_url],
             env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(self.dir, "supervisor.log"), "w"))
+        import time
         for _ in range(100):
             if os.path.exists(self.socket):
                 return self
-            import time; time.sleep(0.1)
-        raise RuntimeError("fake supervisor did not start")
+            time.sleep(0.1)
+        self.stop()  # __exit__ is not called when __enter__ raises
+        raise RuntimeError("fake supervisor did not start:\n" + self.log_text())
 
     def log_text(self):
         with open(os.path.join(self.dir, "supervisor.log")) as f:
@@ -50,7 +52,12 @@ class FakeSupervisor:
             return f.read().splitlines()
 
     def stop(self):
-        self.proc.terminate(); self.proc.wait(5)
+        self.proc.terminate()
+        try:
+            self.proc.wait(5)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait()
 
     def __exit__(self, *exc):
         self.stop()

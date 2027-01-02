@@ -12,8 +12,8 @@ var path = "<?php echo $path; ?>";
 $("[data-do]").click(function () {
     var what = $(this).data("do");
     if (!confirm("Confirm: " + what)) return;
-    $.post(path + "emonos/do/" + what, {service: $(this).data("service")}, function (d) {
-        $("#emonos-result").text(d.success ? "Done." : "Failed: " + d.message);
-    }, "json");
+    $.ajax({url: path + "emonos/do/" + what, method: "POST", data: {service: $(this).data("service")},
+        headers: {"X-Requested-With": "XMLHttpRequest"}, dataType: "json",
+        success: function (d) { $("#emonos-result").text(d.success ? "Done." : "Failed: " + d.message); }});
 });
 </script>
