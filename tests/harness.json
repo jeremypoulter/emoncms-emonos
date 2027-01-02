@@ -1,0 +1,7 @@
+{
+  "module": "emonos",
+  "module_dir": "emonos",
+  "fakes": ["tests/fakes/supervisor.py"],
+  "tests": ["tests/test_module.py"],
+  "needs": {"EMONOS_SUPERVISOR_SRC": "path to EmonOS/common/supervisor"}
+}

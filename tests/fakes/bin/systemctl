@@ -1,0 +1,4 @@
+#!/bin/sh
+echo "systemctl $*" >> "${FAKE_LOG:-/dev/null}"
+[ "$1" = "is-active" ] && echo active
+exit 0

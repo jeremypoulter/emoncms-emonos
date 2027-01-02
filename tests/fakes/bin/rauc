@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "rauc $*" >> "${FAKE_LOG:-/dev/null}"
+cat <<'JSON'
+{"compatible":"emonos","booted":"A","boot_primary":"rootfs.0","slots":[]}
+JSON

@@ -15,9 +15,10 @@ class Supervisor
      * @param string $socket path of the supervisor socket
      * @param callable|null $transport fn(string $method, string $path, ?array $body): array [status, decoded] (tests inject one)
      */
-    public function __construct($socket = "/run/emonos/supervisor.sock", $transport = null)
+    public function __construct($socket = null, $transport = null)
     {
-        $this->socket = $socket;
+        // EMONOS_SUPERVISOR_SOCKET lets tests point at a fake supervisor.
+        $this->socket = $socket ?: (getenv("EMONOS_SUPERVISOR_SOCKET") ?: "/run/emonos/supervisor.sock");
         $this->transport = $transport ?: array($this, 'curl_transport');
     }
 
@@ -30,7 +31,10 @@ class Supervisor
         if ($method === "POST") {
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body ? $body : new stdClass()));
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array("Content-Type: application/json"));
+            // Writes are authorised by the supervisor re-checking this admin session with emoncms.
+            $headers = array("Content-Type: application/json");
+            if (!empty($_SERVER['HTTP_COOKIE'])) $headers[] = "X-Emoncms-Cookie: " . $_SERVER['HTTP_COOKIE'];
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         }
         $raw = curl_exec($ch);
         $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
